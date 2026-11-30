@@ -4,10 +4,6 @@
 Kaggle, датасет Credit Card Fraud Detection (ULB Machine Learning Group):
 https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
 
-## Как получить
-1. Войдите в Kaggle и скачайте файл creditcard.csv (около 150 МБ).
-2. Положите его сюда: data/raw/creditcard.csv
-
 Файл не хранится в репозитории (см. .gitignore) из-за размера и условий распространения.
 
 ## Описание
@@ -22,6 +18,3 @@ https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
 | V1-V28 | анонимизированные признаки (PCA) |
 | Amount | сумма транзакции |
 | Class | целевой признак: 1 - мошенничество, 0 - обычная транзакция |
-
-## Ограничения и лицензия
-Условия использования и распространения указаны на странице датасета в Kaggle. Проверьте их перед публикацией производных данных.
