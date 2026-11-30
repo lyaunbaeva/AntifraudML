@@ -1,7 +1,14 @@
 import numpy as np
 import pandas as pd
 
-from src.pipeline import evaluate, scale_features, split_data, train_model
+from src.pipeline import (
+    balance_train,
+    fraud_metrics,
+    scale_features,
+    split_data,
+    threshold_sweep,
+)
+from sklearn.ensemble import ExtraTreesClassifier
 
 
 def make_df(n=2000, seed=0):
@@ -18,7 +25,11 @@ def test_pipeline_produces_metrics():
     X_train, X_test, y_train, y_test = split_data(make_df())
     X_train, X_test = scale_features(X_train, X_test)
     assert list(X_train.columns[:2]) == ["scaled_amount", "scaled_time"]
-    model = train_model(X_train, y_train)
-    metrics, cm, _ = evaluate(model, X_test, y_test)
-    assert set(metrics["metric"]) == {"precision", "recall", "f1", "pr_auc", "roc_auc"}
-    assert cm.values.sum() == len(y_test)
+    X_bal, y_bal = balance_train(X_train, y_train)
+    assert y_bal.value_counts().nunique() == 1  # классы выровнены
+    model = ExtraTreesClassifier(n_estimators=50, random_state=42).fit(X_bal, y_bal)
+    proba = model.predict_proba(X_test)[:, 1]
+    metrics = fraud_metrics(y_test, (proba >= 0.5).astype(int), proba)
+    assert set(metrics) == {"precision", "recall", "f1", "pr_auc", "roc_auc"}
+    sweep = threshold_sweep(y_test, proba)
+    assert len(sweep) == 50
